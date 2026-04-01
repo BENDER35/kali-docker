@@ -103,6 +103,10 @@ stages:
     # * https://gitlab.com/gitlab-com/gl-infra/production/-/issues/5184
     - findmnt -no options -T . | grep -qw nodev && mount -vo remount,dev $(stat -c %m .) || true
 
+.setup-apt: &setup-apt
+    - apt-get update
+    - apt-get full-upgrade -y
+
 build-rootfs:
     stage: build-rootfs
     image: debian:testing
@@ -113,11 +117,9 @@ build-rootfs:
     before_script:
         - *take-a-look-around
         - *nodev-workaround
+        - *setup-apt
+        - apt-get install -y arch-test ca-certificates debootstrap wget
     script:
-        - |
-          # Install packages
-          apt-get update
-          apt-get install -y arch-test debootstrap wget
         - |
           # Install the Kali archive keyring
           KEYRING_PKG_PATH=$(wget -nv -O - \
@@ -150,12 +152,11 @@ build-docker-images:
     artifacts:
         paths:
             - "*.conf"
-    before_script: *take-a-look-around
+    before_script:
+        - *take-a-look-around
+        - *setup-apt
+        - apt-get install -y ca-certificates podman iptables
     script:
-        - |
-          # Install packages
-          apt-get update
-          apt-get install -y ca-certificates podman iptables
         - |
           # Build Docker images
           echo "$CI_JOB_TOKEN" | podman login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
@@ -181,12 +182,11 @@ test-docker-images:
     image: debian:testing
     dependencies:
         - build-docker-images
-    before_script: *take-a-look-around
+    before_script:
+        - *take-a-look-around
+        - *setup-apt
+        - apt-get install -y ca-certificates podman iptables
     script:
-        - |
-          # Install packages
-          apt-get update
-          apt-get install -y ca-certificates podman iptables
         - |
           # Test images
           for image in $BASE_IMAGES $EXTRA_IMAGES; do
@@ -203,12 +203,11 @@ publish-docker-images:
     image: debian:testing
     dependencies:
         - build-docker-images
-    before_script: *take-a-look-around
+    before_script:
+        - *take-a-look-around
+        - *setup-apt
+        - apt-get install -y ca-certificates podman iptables
     script:
-        - |
-          # Install packages
-          apt-get update
-          apt-get install -y ca-certificates podman iptables
         - |
           # Login to the registries
           echo "[i] Logging into: $CI_REGISTRY"
