@@ -62,6 +62,8 @@ workflow:
         - when: always
 
 variables:
+    # Present multi-line script commands in a collapsible section
+    FF_SCRIPT_SECTIONS: "true"
     # NB: Images will appear in this order on the Docker Hub, so keep everything
     # sorted per order of importance here, both architectures and images.
     BASE_IMAGES: "kali-rolling kali-last-release kali-dev"
