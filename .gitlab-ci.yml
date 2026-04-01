@@ -158,8 +158,10 @@ build-docker-images:
         - apt-get install -y ca-certificates podman iptables
     script:
         - |
-          # Build Docker images
+          # Login to the registries
           echo "$CI_JOB_TOKEN" | podman login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+        - |
+          # Build Docker images
           for image in $BASE_IMAGES; do
               for arch in $ARCHS; do
                   echo "============================================================"
@@ -168,6 +170,8 @@ build-docker-images:
                   ./docker-build.sh "$image" "$arch"
               done
           done
+        - |
+          # Build Docker extra images
           for image in $EXTRA_IMAGES; do
               for arch in $ARCHS; do
                   echo "============================================================"
