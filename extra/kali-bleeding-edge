@@ -2,6 +2,12 @@ ARG REGISTRY_IMAGE
 ARG TAG
 FROM $REGISTRY_IMAGE/kali-rolling:$TAG
 
-RUN echo "deb http://http.kali.org/kali kali-bleeding-edge main contrib non-free non-free-firmware" >/etc/apt/sources.list.d/kali-bleeding-edge.list
+RUN test -e /etc/apt/sources.list \
+ && echo "deb http://http.kali.org/kali kali-bleeding-edge main contrib non-free non-free-firmware" >/etc/apt/sources.list.d/kali-bleeding-edge.list \
+ || :
+
+RUN test -e /etc/apt/sources.list.d/kali.sources \
+ && sed -i '/^Suites: /s/$/ kali-bleeding-edge/' /etc/apt/sources.list.d/kali.sources \
+ || :
 
 CMD ["bash"]

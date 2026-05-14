@@ -7,6 +7,7 @@ image=$1
 architecture=$2
 mirror=${3:-http://http.kali.org/kali}
 
+deb822=1
 rootfsDir=rootfs-$image-$architecture
 tarball=$image-$architecture.tar.gz
 versionFile=$image-$architecture.release.version
@@ -51,6 +52,13 @@ if [ $ret != 0 ]; then
     [ -e "$rootfsDir"/debootstrap/debootstrap.log ] && \
         tail -v "$rootfsDir"/debootstrap/debootstrap.log
     exit $ret
+fi
+
+if (( deb822 )); then
+    rootfs_chroot apt modernize-sources -y
+    rm -f "$rootfsDir"/etc/apt/sources.list.bak
+    sed -i '/^#/d' "$rootfsDir"/etc/apt/sources.list.d/kali.sources
+    head -v -n 999 "$rootfsDir"/etc/apt/sources.list.d/kali.sources
 fi
 
 rootfs_chroot apt-get -y --no-install-recommends install kali-defaults
